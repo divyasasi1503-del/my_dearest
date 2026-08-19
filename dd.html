@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Feel My Love ❤️</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
+body{font-family:"Segoe UI",sans-serif;background:#020007;color:#fff}
+.wrapper{position:relative;width:100%;height:100%;overflow:hidden;background:radial-gradient(circle,#180626 0%,#020007 72%)}
+.starfield,.hearts{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff;animation:twinkle 2s infinite alternate}
+@keyframes twinkle{from{opacity:.2;transform:scale(.6)}to{opacity:1;transform:scale(1.4)}}
+.heart{position:absolute;font-size:18px;animation:heartFall linear forwards;opacity:0}
+@keyframes heartFall{0%{transform:translateY(110vh) scale(.5) rotate(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-15vh) scale(1.3) rotate(360deg);opacity:0}}
+.screen{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;opacity:0;pointer-events:none;transform:translateY(25px) scale(.98);transition:.8s ease}
+.wrapper.show-page1 #page1,.wrapper.show-page2 #page2,.wrapper.show-page3 #page3,.wrapper.show-page4 #page4,.wrapper.show-page5 #page5,.wrapper.show-page6 #page6,.wrapper.show-page7 #page7,.wrapper.show-page8 #page8,.wrapper.show-page9 #page9,.wrapper.show-page10 #page10,.wrapper.show-page11 #page11,.wrapper.show-page12 #page12,.wrapper.show-page13 #page13{opacity:1;pointer-events:auto;transform:none}
+.wrapper.show-page2 #page1,.wrapper.show-page3 #page2,.wrapper.show-page4 #page3,.wrapper.show-page5 #page4,.wrapper.show-page6 #page5,.wrapper.show-page7 #page6,.wrapper.show-page8 #page7,.wrapper.show-page9 #page8,.wrapper.show-page10 #page9,.wrapper.show-page11 #page10,.wrapper.show-page12 #page11,.wrapper.show-page13 #page12{opacity:0;pointer-events:none;transform:translateY(-35px) scale(.96)}
+#loading{z-index:3;opacity:0}
+.wrapper.loading #loading{opacity:1;pointer-events:auto}
+.wrapper.show-page1 #loading,.wrapper.show-page2 #loading,.wrapper.show-page3 #loading,.wrapper.show-page4 #loading,.wrapper.show-page5 #loading,.wrapper.show-page6 #loading,.wrapper.show-page7 #loading,.wrapper.show-page8 #loading,.wrapper.show-page9 #loading,.wrapper.show-page10 #loading{opacity:0;pointer-events:none}
+.door{position:absolute;top:0;width:50%;height:100%;z-index:10;background:#030008;transition:1.5s cubic-bezier(.77,0,.175,1)}
+.door.l{left:0}.door.r{right:0}.opened .door.l{transform:translateX(-100%)}.opened .door.r{transform:translateX(100%)}
+.openWrap{position:absolute;z-index:11;inset:0;display:flex;justify-content:center;align-items:center;transition:.7s}
+.opened .openWrap{opacity:0;transform:scale(.2);pointer-events:none}
+.openBtn{width:170px;height:170px;border-radius:50%;border:2px solid #d946ef;background:radial-gradient(circle at 30% 25%,#f9a8d4,#a855f7 50%,#4c1d95);color:white;font-weight:700;letter-spacing:2px;cursor:pointer;box-shadow:0 0 25px #ec4899,0 0 70px #7e22ce;animation:pulse 1.7s infinite}
+.song-player{
+    margin-top:20px;
+    padding:15px;
+    border-radius:18px;
+    background:rgba(236,72,153,.08);
+    border:1px solid rgba(236,72,153,.3);
+    box-shadow:0 0 20px rgba(236,72,153,.15);
+}
+
+.song-title{
+    color:#f9a8d4;
+    font-size:.9rem;
+    letter-spacing:1px;
+    margin-bottom:10px;
+    text-align:center;
+}
+
+.song-player audio{
+    width:100%;
+    height:40px;
+}
+@keyframes pulse{50%{transform:scale(1.06);box-shadow:0 0 45px #ec4899,0 0 100px #7e22ce}}
+.title{font-size:clamp(1.7rem,6vw,2.7rem);color:#f5d0fe;text-shadow:0 0 20px #d946ef;margin-bottom:15px;letter-spacing:1px}
+.subtitle{color:#d8b4fe;max-width:370px;line-height:1.7}
+.btn{margin-top:22px;border:1px solid #d946ef;border-radius:30px;background:rgba(168,85,247,.13);color:#f5d0fe;padding:13px 28px;cursor:pointer;letter-spacing:1.5px;box-shadow:0 0 22px rgba(217,70,239,.35);transition:.3s}
+.btn:hover{transform:translateY(-3px);background:rgba(236,72,153,.25);box-shadow:0 0 35px rgba(236,72,153,.65)}
+.gif{width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 0 25px #ec4899);animation:float 3s ease-in-out infinite;margin-bottom:20px}
+@keyframes float{50%{transform:translateY(-12px)}}
+.counter{font-size:4.5rem;font-weight:800;color:#e9d5ff;text-shadow:0 0 30px #a855f7;margin:8px}
+.memories{width:min(300px,85vw);height:360px;border-radius:24px;overflow:hidden;box-shadow:0 0 35px #7e22ce;margin:15px}
+.memories img{width:100%;height:100%;object-fit:cover}
+.card{width:min(390px,92vw);max-height:75vh;overflow:auto;padding:28px;border-radius:25px;background:rgba(30,10,45,.72);border:1px solid rgba(244,114,182,.35);box-shadow:0 0 45px rgba(168,85,247,.3);backdrop-filter:blur(14px)}
+.card p{color:#eadcff;line-height:1.75;margin:12px 0}
+.big{font-size:70px;filter:drop-shadow(0 0 18px #ec4899);animation:pulse 1.5s infinite}
+.type{min-height:110px;color:#f5d0fe;font-size:1.05rem;line-height:1.8;max-width:390px}
+.rose{font-size:80px;animation:float 2.5s infinite}
+#canvas{position:absolute;inset:0;z-index:20;pointer-events:none}
+.ring{width:190px;height:190px;border:1px solid rgba(244,114,182,.35);border-radius:50%;box-shadow:0 0 35px #ec4899;animation:spin 8s linear infinite;margin-bottom:20px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.final{font-size:2rem;color:#f9a8d4;text-shadow:0 0 20px #ec4899}
+.progress{width:250px;height:7px;border-radius:10px;background:#251132;overflow:hidden;margin:20px}
+.progress i{display:block;width:0;height:100%;background:linear-gradient(90deg,#a855f7,#ec4899);transition:.1s}
+@media(max-width:500px){.openBtn{width:145px;height:145px}.counter{font-size:3.7rem}.memories{height:330px}}
+
+.quiz-card{width:min(430px,92vw);position:relative}
+.quiz-top{display:flex;justify-content:space-between;gap:15px;color:#d8b4fe;font-size:.85rem;margin-bottom:18px}
+.quiz-heart{font-size:55px;margin-bottom:8px}
+.quiz-options{display:flex;flex-direction:column;gap:11px;margin-top:20px}
+.quiz-option{width:100%;padding:14px 16px;border-radius:16px;border:1px solid rgba(244,114,182,.35);background:rgba(168,85,247,.10);color:#f5d0fe;font-size:.95rem;cursor:pointer;transition:.25s}
+.quiz-option:hover{transform:translateY(-2px);background:rgba(236,72,153,.20);box-shadow:0 0 20px rgba(236,72,153,.35)}
+.quiz-option.correct{background:rgba(34,197,94,.20);border-color:#86efac;box-shadow:0 0 25px rgba(34,197,94,.35)}
+.quiz-option.wrong{background:rgba(239,68,68,.18);border-color:#fca5a5;animation:quizShake .35s ease}
+@keyframes quizShake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}100%{transform:translateX(0)}}
+.quiz-message{min-height:30px;margin-top:15px;color:#f9a8d4;font-weight:600}
+.quiz-result-icon{font-size:72px;animation:pulse 1.4s infinite}
+.quiz-result-score{font-size:2.8rem;color:#f9a8d4;text-shadow:0 0 25px #ec4899;margin:8px}
+
+
+.love-question-card{position:relative;overflow:visible}
+.love-options{position:relative;width:100%;min-height:100px;margin-top:15px}
+.love-options .btn{margin:8px;min-width:115px}
+.yes-btn{background:linear-gradient(135deg,#ec4899,#a855f7);color:#fff}
+.no-btn{position:relative;transition:transform .22s ease}
+.love-answer{min-height:55px;margin-top:15px;color:#f9a8d4;font-size:1.35rem;font-weight:700;text-shadow:0 0 18px rgba(236,72,153,.8)}
+.love-answer.show{animation:lovePop .6s ease both}
+/* FINAL LOVE PAGE */
+
+#lovePage {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.love-card {
+    width: min(450px, 90vw);
+    padding: 45px 25px;
+    text-align: center;
+
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(15px);
+
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 30px;
+
+    box-shadow:
+        0 0 40px rgba(236,72,153,0.35);
+
+    color: white;
+
+    overflow: visible;
+}
+
+.love-heart {
+    font-size: 70px;
+    animation: heartbeat 1.3s infinite;
+}
+
+.love-card h1 {
+    font-size: 2.5rem;
+    margin: 15px 0;
+}
+
+.love-card p {
+    color: #f9a8d4;
+    font-size: 1.1rem;
+}
+
+.love-buttons {
+    position: relative;
+    margin-top: 30px;
+    min-height: 80px;
+}
+
+.love-buttons button {
+    padding: 14px 28px;
+    margin: 8px;
+
+    border: none;
+    border-radius: 30px;
+
+    font-size: 1rem;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+#yesBtn {
+    background: linear-gradient(
+        135deg,
+        #ec4899,
+        #a855f7
+    );
+
+    color: white;
+
+    box-shadow:
+        0 0 25px rgba(236,72,153,0.5);
+}
+
+#yesBtn:hover {
+    transform: scale(1.08);
+}
+
+#noBtn {
+    background: rgba(255,255,255,0.12);
+    color: white;
+
+    position: relative;
+
+    transition:
+        transform 0.25s ease;
+}
+
+#loveMessage {min-height: 50px;margin-top: 20px;color: #f9a8d4;font-size: 1.4rem; font-weight: bold;text-shadow:  0 0 20px rgba(236,72,153,0.8);}
+
+@keyframes heartbeat { 0%,100% { transform: scale(1); } 50% {transform: scale(1.18); }
+
+}
+@keyframes lovePop{0%{opacity:0;transform:scale(.5)}70%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+
+</style>
+
+<style>
+#page13 .love-card {
+  width: min(450px, 90vw);
+  padding: 45px 25px;
+  text-align: center;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 30px;
+  box-shadow: 0 0 40px rgba(236,72,153,0.35);
+  color: white;
+  overflow: visible;
+}
+</style>
+</head>
+<body>
+<div class="wrapper" id="app">
+<div class="starfield" id="stars"></div><div class="hearts" id="hearts"></div>
+<canvas id="canvas"></canvas>
+
+<div class="openWrap"><button class="openBtn" id="openBtn">💗<br> TAP TO OPEN</button></div>
+<div class="door l"></div><div class="door r"></div>
+
+<div class="screen" id="loading">
+  <div class="big">💞</div><h2 class="title">Preparing Your Surprise...</h2>
+  <div class="progress"><i id="bar"></i></div><div class="subtitle">Made with love, just for you ✨</div>
+</div>
+
+<div class="screen" id="page1">
+  <img class="gif" src="https://i.ibb.co/mCpLQyBr/123.gif" alt="">
+  <h1 class="title">Happy Birthday,Senior❤️</h1>
+  <p class="subtitle">I made this little universe because you deserve more than just a birthday wish.</p>
+  <button class="btn" data-next="2">Start Our Story ✨</button>
+</div>
+
+<div class="screen" id="page2">
+  <div><h1 class="title">Hey dear Sarvuuu💕</h1>
+  </div><h3 class="subtitle">Every Day With You</h3>
+ 
+  <div class="counter" id="days">0</div><p class="subtitle">Days of memories, smiles, fights, laughter and love.</p>
+  <div class="song-player">
+
+    <div class="song-title">
+        🎵 For my thangoo ❤️
+    </div>
+
+    <audio id="loveSong" controls>
+        <source src="Eppadi Vandhaayo.mp3" type="audio/mpeg">
+        Your browser does not support audio.
+    </audio>
+
+</div>
+  <button class="btn" data-next="3">Keep Going 💕</button>
+</div>
+
+<div class="screen" id="page3">
+  <h1 class="title">Our Little Memories 📸</h1>
+  <h2 class="subtitle">Swipe it</h2>
+  <div class="memories"><img id="memory" src="ss1.jpeg" alt="Memory"></div>
+  <p class="subtitle">Some moments become memories. Some memories become forever.</p>
+  <button class="btn" data-next="4">Read My Heart 💌</button>
+</div>
+
+<div class="screen" id="page4">
+  <div class="card"><div class="big">💌</div><h1 class="title">A Letter For You</h1>
+  <p>Happiee Birthday Sweet Heart... Your support,care and way of make me a smile means a lot to me✨</p>
+  <p>Whenever I feel sad,You are the reason I smile again .. —  I can share something,He didn't know how much she likes him...... </p>
+  <p>I just want to keep travelling through entire life with you, creating beautiful memories and watching each other grow and succeed. </p></div>
+  <button class="btn" data-next="5">One More Thing 🌹</button>
+</div>
+
+<div class="screen" id="page5">
+  <div class="big">💗</div><h1 class="title">If You Could See Yourself Through My Eyes...</h1>
+  <p class="subtitle">You would understand why I look at you a little longer, why your happiness matters so much, and why I never get tired of seeing you and saying that you looks beautiful.</p>
+  <button class="btn" data-next="6">There's More... ✨</button>
+</div>
+
+<div class="screen" id="page6">
+  <div class="card"><div class="rose">🌹</div><h1 class="title">A Rose For You</h1>
+  <p class="subtitle">This rose is temporary. What I feel for you is the part I wish could last forever.</p>
+  <p class="subtitle">Close your eyes for a second and imagine me giving this to you.</p></div>
+  <button class="btn" data-next="7">Make A Wish 🌙</button>
+</div>
+
+<div class="screen" id="page7">
+  <div class="big">🌙</div><h1 class="title">Make A Wish</h1>
+  <p class="subtitle">Think of one beautiful wish. Don't tell me. Just keep it close to your heart.</p>
+  <button class="btn" id="wishBtn">I Made My Wish ✨</button>
+</div>
+
+<div class="screen" id="page8">
+  <div class="card"><h1 class="title">Three Things I Promise</h1>
+  <p>❤️ To celebrate your happiness.</p><p>🤍 To stand beside you when days are difficult.</p><p>💜 To keep choosing you, in all the little ways I can.</p></div>
+
+  
+  <button class="btn" data-next="9">Keep This Forever 💞</button>
+</div>
+
+<div class="screen" id="page9">
+  <div class="big">🫶</div><h1 class="title">Just Us</h1>
+  <div class="type" id="typed"></div>
+
+  <div class="song-player">
+
+    <div class="song-title">
+        🎵  For you ❤️
+    </div>
+
+    <audio id="loveSong" controls>
+        <source src="kadhal cricket.mp3" type="audio/mpeg">
+        Your browser does not support audio.
+    </audio>
+
+</div>
+  <button class="btn" data-next="10">There's more... ❤️</button>
+</div>
+
+<div class="screen" id="page10">
+  <div class="card"><div class="big">💖</div><h1 class="final">Happiee Birthday Minee.....🙈</h1>
+  <p>You are one of the most beautiful chapter of my life.Such a charming guy...But sometimes You acts like Bad guy😉</p>
+  <p>Our unlimited talks makes me forget everything around me, like it's just you and me in our own little world...</p>
+  <p>No matter where life takes us, I will always be there for you....</p>
+  <p>May this year bring you everything your heart quietly wishes for.</p>
+  <p>And If life lets me, I want to be there for many more birthdays, many more sunsets, many more silly moments and many more memories.</p>
+  <p><strong>Today, tomorrow and all the days.....
+    you are always special to me❤️</strong></p></div>
+  <button class="btn" id="loveQuestionBtn">Take My Love Quiz 💗</button>
+</div>
+
+<div class="screen" id="page11">
+  <div class="card love-question-card">
+    <div class="big">🥺💗</div>
+    <h1 class="title">Do You Love Me?</h1>
+    <p class="subtitle">Be honest... but choose carefully 😌❤️</p>
+
+    <div class="love-options">
+      <button class="btn yes-btn" id="yesBtn">YES 💖</button>
+      <button class="btn no-btn" id="noBtn">NO 🙈</button>
+    </div>
+
+    <div class="love-answer" id="loveAnswer"></div>
+  </div>
+</div>
+
+
+<div class="screen" id="page12">
+  <div class="card quiz-card">
+    <div class="quiz-top">
+      <span id="quizNumber">Question 1 of 5</span>
+      <span id="quizScore">Score: 0</span>
+    </div>
+    <div class="big quiz-heart">💗</div>
+    <h1 class="title" id="quizQuestion">When I am upset, what do I secretly want from you?</h1>
+    <div class="quiz-options" id="quizOptions"></div>
+    <div class="quiz-message" id="quizMessage"></div>
+  </div>
+</div>
+
+
+<div class="screen" id="page13">
+  <div class="love-card">
+    <div class="love-heart">🥺❤️</div>
+    <h1>Do You Love Me?</h1>
+    <p>Be honest... 👀 But choose carefully...</p>
+
+    <div class="love-buttons">
+      <button id="finalYesBtn">YES ❤️</button>
+      <button id="finalNoBtn">NO 🙈</button>
+    </div>
+
+    <div id="loveMessage"></div>
+  </div>
+</div>
+
+<script>
+const app = document.getElementById("app");
+const startDate = new Date("2025-03-07");
+let memoryIndex = 0;
+let memTimer = null;
+let typeTimer = null;
+
+const memoryImages = [
+  "ss1.jpeg",
+  "ss1.jpeg",
+  "hss.jpeg"
+];
+
+function stars() {
+  const s = document.getElementById("stars");
+  for (let i = 0; i < 100; i++) {
+    const x = document.createElement("i");
+    x.className = "star";
+    x.style.left = Math.random() * 100 + "%";
+    x.style.top = Math.random() * 100 + "%";
+    x.style.animationDelay = Math.random() * 3 + "s";
+    x.style.animationDuration = (1 + Math.random() * 3) + "s";
+    s.appendChild(x);
+  }
+}
+
+function hearts() {
+  const h = document.createElement("div");
+  h.className = "heart";
+  h.textContent = ["❤️", "💗", "💖", "💕", "💜"][Math.floor(Math.random() * 5)];
+  h.style.left = Math.random() * 100 + "%";
+  h.style.animationDuration = (5 + Math.random() * 6) + "s";
+  document.getElementById("hearts").appendChild(h);
+  setTimeout(() => h.remove(), 12000);
+}
+
+setInterval(hearts, 700);
+stars();
+
+function go(n) {
+  for (let i = 1; i <= 13; i++) {
+    app.classList.remove("show-page" + i);
+  }
+
+  app.classList.add("show-page" + n);
+
+  if (n === 2) {
+    const days = Math.floor((new Date() - startDate) / 86400000);
+    document.getElementById("days").textContent = days.toLocaleString();
+  }
+
+  if (n === 3) startMemory();
+  if (n === 9) typeMessage();
+}
+
+document.querySelectorAll("[data-next]").forEach(button => {
+  button.addEventListener("click", () => go(Number(button.dataset.next)));
+});
+
+document.getElementById("openBtn").addEventListener("click", () => {
+  app.classList.add("opened", "loading");
+
+  let progress = 0;
+  const bar = document.getElementById("bar");
+
+  const timer = setInterval(() => {
+    progress += 2;
+    bar.style.width = progress + "%";
+
+    if (progress >= 100) {
+      clearInterval(timer);
+      setTimeout(() => {
+        app.classList.remove("loading");
+        go(1);
+      }, 400);
+    }
+  }, 35);
+
+  burst();
+});
+
+function startMemory() {
+  clearInterval(memTimer);
+
+  memTimer = setInterval(() => {
+    memoryIndex = (memoryIndex + 1) % memoryImages.length;
+    document.getElementById("memory").src = memoryImages[memoryIndex];
+  }, 2800);
+}
+
+function typeMessage() {
+  const text =
+    "If I had one wish, it would not be for a perfect life. It would be for more moments with you — more laughter, more late-night talks, more random memories, and more reasons to say: I am lucky to have you. ❤️";
+
+  const el = document.getElementById("typed");
+  el.textContent = "";
+
+  let i = 0;
+  clearInterval(typeTimer);
+
+  typeTimer = setInterval(() => {
+    el.textContent += text[i++] || "";
+
+    if (i >= text.length) {
+      clearInterval(typeTimer);
+    }
+  }, 35);
+}
+
+document.getElementById("wishBtn").addEventListener("click", () => {
+  burst();
+  document.getElementById("wishBtn").textContent =
+    "Wish Sent To The Universe 💫";
+
+  setTimeout(() => go(8), 1600);
+});
+
+/* PAGE 10 -> PAGE 12: ROMANTIC QUIZ */
+document.getElementById("loveQuestionBtn").addEventListener("click", () => {
+  go(12);
+  startQuiz();
+});
+
+/* PAGE 12: 5 QUESTION ROMANTIC QUIZ */
+const quizData = [
+  {
+    question: "When I am upset, what do I secretly want from you?",
+    options: [
+      "Give me space 😌",
+      "Food 🍕",
+      "A hug and some lovable talks 🫂❤️",
+      "Let me sleep 😴"
+    ],
+    answer: 2
+  },
+  {
+    question: "If we could relive one moment together, what would I choose?",
+    options: [
+      "Our clg days 🥹",
+      "Our funniest moment 😂",
+      "Our first date ❤️",
+      "Every moment with you"
+    ],
+    answer: 3
+  },
+  {
+    question: "What helps make a relationship stronger over time?",
+    options: [
+      "Trust, communication and effort ❤️",
+      "Keeping secrets",
+      "Always expecting the other person to compromise",
+      "Avoiding difficult conversation 😌"
+    ],
+    answer: 0
+  },
+  {
+    question: "If I had to choose one thing to keep forever, what would I choose?",
+    options: [
+      "Money 💰",
+      "My phone 📱",
+      "Our memories 📸❤️",
+      "My favourite food 🍕"
+    ],
+    answer: 2
+  },
+  {
+    question: "What does she expect from you the most?",
+    options: [
+      "Expensive gifts 🎁",
+      "Your time, attention and love ❤️",
+      "Being perfect all the time",
+      "Posting her on social media 📱"
+    ],
+    answer: 1
+  }
+];
+
+let quizIndex = 0;
+let quizScore = 0;
+let quizLocked = false;
+
+const quizQuestion = document.getElementById("quizQuestion");
+const quizOptions = document.getElementById("quizOptions");
+const quizNumber = document.getElementById("quizNumber");
+const quizScoreText = document.getElementById("quizScore");
+const quizMessage = document.getElementById("quizMessage");
+
+function startQuiz() {
+  quizIndex = 0;
+  quizScore = 0;
+  quizLocked = false;
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  quizLocked = false;
+
+  const q = quizData[quizIndex];
+
+  quizNumber.textContent = `Question ${quizIndex + 1} of ${quizData.length}`;
+  quizScoreText.textContent = `Score: ${quizScore}`;
+  quizQuestion.textContent = q.question;
+  quizMessage.textContent = "";
+  quizOptions.innerHTML = "";
+
+  q.options.forEach((option, index) => {
+    const button = document.createElement("button");
+
+    button.className = "quiz-option";
+    button.textContent = option;
+
+    button.addEventListener("click", () => {
+      if (!quizLocked) {
+        checkQuizAnswer(index, button);
+      }
+    });
+
+    quizOptions.appendChild(button);
+  });
+}
+
+function checkQuizAnswer(selected, button) {
+  const correct = quizData[quizIndex].answer;
+
+  if (selected === correct) {
+    quizLocked = true;
+    quizScore++;
+
+    button.classList.add("correct");
+    quizMessage.textContent = "Correct! ❤️ You really know me!";
+
+    burst();
+
+    setTimeout(() => {
+      quizIndex++;
+
+      if (quizIndex < quizData.length) {
+        renderQuizQuestion();
+      } else {
+        showQuizResult();
+      }
+    }, 900);
+  } else {
+    button.classList.add("wrong");
+    quizMessage.textContent = "Awww... Try again 😜❤️";
+
+    setTimeout(() => {
+      button.classList.remove("wrong");
+    }, 500);
+  }
+}
+
+function showQuizResult() {
+  quizNumber.textContent = "Quiz Completed 💕";
+  quizScoreText.textContent = `Score: ${quizScore}/${quizData.length}`;
+
+  if (quizScore >= 3) {
+    quizQuestion.innerHTML = `
+      <div class="quiz-result-icon">🎉💖</div>
+      <div class="quiz-result-score">${quizScore} / ${quizData.length}</div>
+      WELL DONE!
+    `;
+
+    quizOptions.innerHTML = `
+      <p class="subtitle">
+        You know me so well! 🥹❤️<br>
+        You passed the love test!
+      </p>
+      <button class="btn" id="restartQuiz">Try Again 🔄</button>
+      <button class="btn" id="finalLoveBtn" style="margin-top:10px;">
+        One Last Question 💗
+      </button>
+    `;
+  } else {
+    quizQuestion.innerHTML = `
+      <div class="quiz-result-icon">🥺💗</div>
+      <div class="quiz-result-score">${quizScore} / ${quizData.length}</div>
+      Awww...
+    `;
+
+    quizOptions.innerHTML = `
+      <p class="subtitle">
+        Looks like you need to know me a little better 😜❤️
+      </p>
+      <button class="btn" id="restartQuiz">Try Again 🔄</button>
+      <button class="btn" id="finalLoveBtn" style="margin-top:10px;">
+        One Last Question 💗
+      </button>
+    `;
+  }
+
+  quizMessage.textContent = "";
+
+  document.getElementById("restartQuiz").addEventListener("click", startQuiz);
+  document.getElementById("finalLoveBtn").addEventListener("click", openLoveQuestion);
+
+  burst();
+
+  for (let i = 0; i < 15; i++) {
+    setTimeout(hearts, i * 80);
+  }
+}
+
+function openLoveQuestion() {
+  go(13);
+}
+
+/* PAGE 13: FINAL DO YOU LOVE ME? */
+const finalYesBtn = document.getElementById("finalYesBtn");
+const finalNoBtn = document.getElementById("finalNoBtn");
+const loveMessage = document.getElementById("loveMessage");
+
+finalYesBtn.addEventListener("click", () => {
+  loveMessage.textContent = "I LOVE YOU TOO 🥹❤️💖";
+  finalYesBtn.textContent = "YESSS! 💕";
+  finalNoBtn.style.display = "none";
+  createLoveHearts();
+  burst();
+});
+
+function escapeNoButton() {
+  const buttonsArea = document.querySelector(".love-buttons");
+  if (!buttonsArea) return;
+
+  const maxX = Math.max(80, (buttonsArea.clientWidth - finalNoBtn.offsetWidth) / 2);
+  const maxY = 55;
+
+  const x = Math.random() * maxX * 2 - maxX;
+  const y = Math.random() * maxY * 2 - maxY;
+
+  finalNoBtn.style.transform = `translate(${x}px, ${y}px)`;
+}
+
+finalNoBtn.addEventListener("mouseenter", escapeNoButton);
+
+finalNoBtn.addEventListener(
+  "touchstart",
+  event => {
+    event.preventDefault();
+    escapeNoButton();
+  },
+  { passive: false }
+);
+
+finalNoBtn.addEventListener("click", event => {
+  event.preventDefault();
+  escapeNoButton();
+});
+
+/* HEARTS */
+function createLoveHearts() {
+  const emojis = ["❤️", "💖", "💕", "💗", "💓", "🥹"];
+
+  for (let i = 0; i < 30; i++) {
+    setTimeout(() => {
+      const heart = document.createElement("div");
+
+      heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      heart.style.position = "fixed";
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.bottom = "-40px";
+      heart.style.fontSize = 20 + Math.random() * 25 + "px";
+      heart.style.zIndex = "9999";
+      heart.style.pointerEvents = "none";
+      heart.style.transition = "transform 3s ease, opacity 3s ease";
+
+      document.body.appendChild(heart);
+
+      setTimeout(() => {
+        heart.style.transform =
+          `translateY(-100vh) rotate(${Math.random() * 360}deg)`;
+        heart.style.opacity = "0";
+      }, 50);
+
+      setTimeout(() => heart.remove(), 3100);
+    }, i * 80);
+  }
+}
+
+function burst() {
+  const c = document.getElementById("canvas");
+  const ctx = c.getContext("2d");
+
+  c.width = innerWidth;
+  c.height = innerHeight;
+
+  let particles = [];
+
+  for (let i = 0; i < 180; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 2 + Math.random() * 9;
+
+    particles.push({
+      x: c.width / 2,
+      y: c.height / 2,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      r: 2 + Math.random() * 5,
+      life: 1,
+      color: ["#ec4899", "#d946ef", "#a855f7", "#fff", "#f9a8d4"][
+        Math.floor(Math.random() * 5)
+      ]
+    });
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, c.width, c.height);
+
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.06;
+      p.life -= 0.012;
+
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    particles = particles.filter(p => p.life > 0);
+
+    if (particles.length) {
+      requestAnimationFrame(animate);
+    } else {
+      ctx.clearRect(0, 0, c.width, c.height);
+    }
+  }
+
+  animate();
+}
+</script>
+</body>
+</html>
